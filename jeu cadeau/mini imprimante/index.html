@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+	<meta name="theme-color" content="#10141d">
+	<title>Cadeau n°7</title>
+	<style>
+		:root { color-scheme: dark; --ink:#10141d; --ink2:#1b202b; --paper:#f7f0df; --gold:#dfb86b; --warm:#f8d99b; --muted:#adb4c1; --red:#bb5b58; }
+		* { box-sizing:border-box; }
+		html,body { min-width:320px; min-height:100%; }
+		body { margin:0; overflow:hidden; color:var(--paper); font-family:Georgia,"Times New Roman",serif; background:radial-gradient(circle at 50% 38%,#29313c 0,#10141d 50%,#07090d 100%); touch-action:manipulation; }
+		main { position:relative; display:grid; place-items:center; min-height:100svh; padding:32px 15px; overflow:hidden; }
+		main::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 15% 20%,rgba(223,184,107,.08),transparent 22%),radial-gradient(circle at 84% 74%,rgba(223,184,107,.06),transparent 25%); }
+		.progress { position:absolute; top:max(27px,env(safe-area-inset-top)); right:20px; z-index:4; color:rgba(247,240,223,.66); font:700 .7rem/1 "Trebuchet MS",sans-serif; letter-spacing:.18em; }
+		.scene { position:relative; z-index:1; width:min(100%,560px); margin:auto; text-align:center; }
+		.screen { display:none; animation:arrive .8s cubic-bezier(.2,.8,.2,1) both; }
+		.screen.active { display:block; }
+		.eyebrow { margin:0 0 19px; color:var(--gold); font:700 .72rem/1 "Trebuchet MS",sans-serif; letter-spacing:.24em; text-transform:uppercase; }
+		h1,h2 { margin:0; font-weight:normal; line-height:1.06; }
+		h1 { font-size:clamp(2.9rem,14vw,5.8rem); }
+		h2 { font-size:clamp(2rem,9vw,3.4rem); }
+		.lead,.copy { max-width:440px; margin:24px auto 0; color:var(--muted); font-size:1.16rem; line-height:1.6; }
+		button { width:100%; min-height:55px; border:1px solid rgba(223,184,107,.35); border-radius:4px; background:rgba(27,32,43,.84); color:var(--paper); font:1rem/1.25 Georgia,serif; cursor:pointer; touch-action:manipulation; transition:transform .2s,background .2s,box-shadow .2s,border-color .2s; }
+		button:hover,button:focus-visible { border-color:var(--warm); background:rgba(223,184,107,.13); box-shadow:0 0 22px rgba(223,184,107,.16); outline:none; transform:translateY(-2px); }
+		.primary { max-width:235px; margin:32px auto 0; background:var(--gold); color:#21170c; border-color:transparent; }
+		.fade-later { animation:fadeLater 1s 1s both; }
+		.table { position:relative; min-height:390px; margin:23px auto 0; padding:25px 12px 20px; overflow:hidden; border:1px solid rgba(223,184,107,.22); border-radius:8px; background:linear-gradient(135deg,#27231f,#151a20 62%,#30271e); box-shadow:inset 0 0 45px rgba(0,0,0,.45),0 18px 40px rgba(0,0,0,.3); touch-action:none; }
+		.table::before { content:""; position:absolute; inset:0; opacity:.23; background:repeating-linear-gradient(90deg,transparent 0 42px,rgba(223,184,107,.12) 43px 44px); }
+		.instruction { position:relative; z-index:1; margin:0 0 16px; color:var(--muted); font-size:1rem; }
+		.photo-row { position:relative; z-index:1; display:grid; grid-template-columns:repeat(4,1fr); gap:7px; min-height:255px; align-items:center; touch-action:none; }
+		.polaroid { position:relative; min-width:0; padding:7px 7px 30px; border:0; border-radius:0; background:var(--paper); color:#27231f; box-shadow:0 10px 18px rgba(0,0,0,.38); transform:rotate(var(--tilt)); cursor:grab; touch-action:none; transition:transform .3s,box-shadow .3s,opacity .3s; }
+		.polaroid.dragging { z-index:3; cursor:grabbing; transform:rotate(0) scale(1.08); box-shadow:0 18px 30px rgba(0,0,0,.55); }
+		.polaroid.selected { outline:3px solid var(--gold); outline-offset:3px; transform:rotate(0) translateY(-5px); }
+		.polaroid.correct { box-shadow:0 0 0 2px var(--gold),0 0 25px rgba(223,184,107,.5); }
+		.photo-image { display:grid; place-items:center; height:170px; overflow:hidden; color:rgba(255,255,255,.78); font:700 .7rem/1.2 "Trebuchet MS",sans-serif; letter-spacing:.1em; text-transform:uppercase; background:linear-gradient(145deg,var(--photo-a),var(--photo-b)); }
+		/* Remplacer les fonds ci-dessous par background-image:url('photo1.jpg'), etc. quand les vraies photos seront disponibles. */
+		.photo-image.one { --photo-a:#a96c5d;--photo-b:#473b4b; } .photo-image.two { --photo-a:#cf9b62;--photo-b:#5d6c78; } .photo-image.three { --photo-a:#6e8b85;--photo-b:#273b47; } .photo-image.four { --photo-a:#a97985;--photo-b:#4a465c; }
+		.polaroid-label { position:absolute; left:0; right:0; bottom:8px; font:700 .62rem/1 "Trebuchet MS",sans-serif; letter-spacing:.08em; }
+		.order-message { min-height:28px; position:relative; z-index:1; margin:15px 0 0; color:var(--gold); font-size:.9rem; }
+		.photo-controls { position:relative; z-index:1; display:flex; justify-content:center; gap:10px; margin-top:8px; }
+		.photo-controls button { width:58px; min-height:42px; padding:0; color:var(--gold); font-size:1.5rem; }
+		.puzzle-wrap { margin:24px auto 0; }
+		.puzzle { display:grid; grid-template-columns:repeat(3,1fr); width:min(86vw,360px); aspect-ratio:1; margin:auto; gap:3px; background:var(--paper); touch-action:none; }
+		.piece { position:relative; min-height:0; border:0; border-radius:0; padding:0; overflow:hidden; background-image:var(--puzzle-image); background-size:300% 300%; background-position:var(--correct-x) var(--correct-y); cursor:grab; touch-action:none; transition:transform .2s,box-shadow .2s; }
+		.piece.dragging { z-index:3; transform:scale(1.06); box-shadow:0 10px 20px #000; }
+		.piece.selected { outline:3px solid var(--gold); outline-offset:-3px; transform:scale(.95); }
+		.piece.placed { box-shadow:inset 0 0 0 2px var(--gold); }
+		.piece[data-pos="0"] { --correct-x:0%;--correct-y:0%; } .piece[data-pos="1"] { --correct-x:50%;--correct-y:0%; } .piece[data-pos="2"] { --correct-x:100%;--correct-y:0%; }
+		.piece[data-pos="3"] { --correct-x:0%;--correct-y:50%; } .piece[data-pos="4"] { --correct-x:50%;--correct-y:50%; } .piece[data-pos="5"] { --correct-x:100%;--correct-y:50%; }
+		.piece[data-pos="6"] { --correct-x:0%;--correct-y:100%; } .piece[data-pos="7"] { --correct-x:50%;--correct-y:100%; } .piece[data-pos="8"] { --correct-x:100%;--correct-y:100%; }
+		.puzzle-note { min-height:26px; margin:15px 0 0; color:var(--muted); font: .92rem/1.4 "Trebuchet MS",sans-serif; }
+		.gallery { position:relative; min-height:390px; margin:20px auto 0; overflow:hidden; border:1px solid rgba(223,184,107,.2); background:#171a20; perspective:700px; }
+		.gallery .polaroid { position:absolute; width:128px; padding:6px 6px 25px; }
+		.gallery .photo-image { height:116px; }
+		.gallery .p1 { left:4%; top:13%; transform:rotate(-10deg) translateZ(-20px); } .gallery .p2 { right:4%; top:9%; transform:rotate(8deg) translateZ(-30px); } .gallery .p3 { left:12%; bottom:7%; transform:rotate(7deg) translateZ(-10px); } .gallery .p4 { right:13%; bottom:5%; transform:rotate(-8deg) translateZ(-20px); }
+		.gallery-center { position:absolute; left:50%; top:50%; width:160px; padding:8px 8px 27px; background:var(--paper); color:#27231f; box-shadow:0 15px 25px #000; transform:translate(-50%,-50%) rotate(-2deg); }
+		.gallery-center .photo-image { height:145px; background-image:url("photo.jpg"); background-size:cover; background-position:center; }
+		.gallery-copy { min-height:42px; margin:13px 0 0; color:var(--muted); font-size:1rem; line-height:1.5; }
+		.missing { margin:22px auto 0; }
+		.blank-photo { display:grid; place-items:center; width:205px; height:260px; margin:18px auto 0; background:#fff; color:#777; box-shadow:0 16px 32px #000; transform:rotate(-2deg); animation:blankFloat 3s ease-in-out infinite; }
+		.blank-mark { font-size:3.5rem; opacity:0; animation:markIn 1.2s 1.5s both; }
+		.missing-copy { min-height:32px; margin:20px auto 0; color:var(--muted); font:1rem/1.45 Georgia,serif; }
+		.machine { position:relative; height:140px; margin:25px auto 0; padding:24px; border:1px solid rgba(223,184,107,.24); background:linear-gradient(#30333b,#11151b); box-shadow:inset 0 12px 25px #08090c; }
+		.machine-slot { position:absolute; left:50%; top:-2px; width:150px; height:15px; background:#07080a; transform:translateX(-50%); }
+		.machine-paper { position:absolute; left:50%; bottom:34px; width:130px; height:55px; background:#fff; transform:translateX(-50%) translateY(130px); }
+		.machine.preparing .machine-paper { animation:paperOut 4s ease both; }
+		.machine-label { margin:0; color:var(--warm); font-size:1rem; }
+		.bar { width:min(100%,360px); height:7px; margin:17px auto 0; overflow:hidden; border-radius:5px; background:#292c34; } .bar span { display:block; width:0; height:100%; background:var(--gold); animation:load 4s linear forwards; }
+		.after-copy { min-height:85px; margin:22px auto 0; color:var(--muted); font-size:1.12rem; line-height:1.6; }
+		.after-copy strong { display:block; color:var(--paper); font-size:1.5rem; }
+		.final-line { max-width:470px; margin:25px auto 0; color:var(--muted); font-size:1.14rem; line-height:1.6; animation:fadeLater 1s 1.5s both; }
+		.final-seven { margin:25px 0 0; color:var(--gold); font:700 3.7rem/1 "Trebuchet MS",sans-serif; letter-spacing:.08em; animation:finalPop 1s 3s both; }
+		.final-title { margin:14px 0 0; font:700 1rem/1.3 "Trebuchet MS",sans-serif; letter-spacing:.18em; text-transform:uppercase; animation:finalPop 1s 3.3s both; }
+		.particles { position:absolute; inset:0; pointer-events:none; } .particles i { position:absolute; width:6px; height:6px; background:var(--gold); animation:confetti 2s 3s both; } .particles i:nth-child(1){left:20%;}.particles i:nth-child(2){left:38%;background:var(--red);animation-delay:3.1s}.particles i:nth-child(3){left:62%;background:var(--warm);animation-delay:3.2s}.particles i:nth-child(4){left:80%;background:var(--red);animation-delay:3.3s}
+		.opened-copy { min-height:150px; margin:30px auto 0; color:var(--muted); font-size:1.3rem; line-height:1.75; } .opened-copy strong { display:block; color:var(--paper); font-size:1.8rem; }
+		@keyframes arrive { from{opacity:0;filter:blur(7px);transform:translateY(15px) scale(.98)} to{opacity:1;filter:none;transform:none} } @keyframes fadeLater { from{opacity:0} to{opacity:1} } @keyframes markIn { from{opacity:0;transform:scale(.5)} to{opacity:.7;transform:scale(1)} } @keyframes blankFloat { 50%{transform:rotate(2deg) translateY(-6px)} } @keyframes paperOut { 0%{transform:translateX(-50%) translateY(130px)} 70%{transform:translateX(-50%) translateY(0)} 100%{transform:translateX(-50%) translateY(0)} } @keyframes load { to{width:100%} } @keyframes finalPop { from{opacity:0;transform:scale(.6)} to{opacity:1;transform:scale(1)} } @keyframes confetti { from{top:25%;opacity:1;transform:rotate(0)} to{top:86%;opacity:0;transform:rotate(300deg)} }
+		@media (max-width:430px) { main{padding-left:11px;padding-right:11px}.photo-image{height:142px}.photo-row{gap:4px}.polaroid{padding:5px 5px 27px}.gallery{min-height:350px}.gallery .polaroid{width:105px}.gallery .photo-image{height:94px}.gallery-center{width:140px}.gallery-center .photo-image{height:125px}.blank-photo{width:180px;height:230px} }
+		@media (prefers-reduced-motion:reduce) { .screen *,.screen *::before,.screen *::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+	</style>
+</head>
+<body>
+	<main>
+		<div class="progress">7/7</div>
+		<div class="scene">
+			<section class="screen" data-screen="intro"><p class="eyebrow">Cadeau n°7</p><h1 class="intro-title">Le dernier.</h1><p class="lead fade-later">Pour celui-là, il va falloir remettre quelques souvenirs dans l’ordre.</p><button class="primary" type="button" data-start>Commencer</button></section>
+			<section class="screen" data-screen="order"><p class="eyebrow">La table des souvenirs</p><p class="instruction">Les souvenirs ont parfois tendance à se mélanger…<br>Remettons un peu d’ordre là-dedans.</p><div class="table"><div class="photo-row" data-photo-row>
+				<!-- Remplacer les sources/fonds par photo1.jpg à photo4.jpg si besoin. L'ordre correct se définit dans chronologicalOrder ci-dessous. -->
+				<button class="polaroid" type="button" data-photo="photo1" style="--tilt:-7deg"><span class="photo-image one">photo 1</span><span class="polaroid-label">Un moment</span></button><button class="polaroid" type="button" data-photo="photo2" style="--tilt:4deg"><span class="photo-image two">photo 2</span><span class="polaroid-label">Un autre moment</span></button><button class="polaroid" type="button" data-photo="photo3" style="--tilt:-3deg"><span class="photo-image three">photo 3</span><span class="polaroid-label">Encore un</span></button><button class="polaroid" type="button" data-photo="photo4" style="--tilt:6deg"><span class="photo-image four">photo 4</span><span class="polaroid-label">Et puis celui-ci</span></button>
+			</div><div class="photo-controls"><button type="button" data-move="left" aria-label="Déplacer à gauche">←</button><button type="button" data-move="right" aria-label="Déplacer à droite">→</button></div></div><p class="order-message" data-order-message>Touche une photo, puis utilise ← ou → pour la déplacer</p></section>
+			<section class="screen" data-screen="puzzle"><p class="eyebrow">Le puzzle photo</p><p class="instruction">Celle-là a besoin d’un petit coup de main.</p><div class="puzzle-wrap"><div class="puzzle" data-puzzle></div></div><p class="puzzle-note" data-puzzle-note>Touche deux morceaux pour les échanger</p></section>
+			<section class="screen" data-screen="gallery"><p class="eyebrow">La galerie</p><div class="gallery"><div class="polaroid p1"><span class="photo-image one"></span></div><div class="polaroid p2"><span class="photo-image two"></span></div><div class="polaroid p3"><span class="photo-image three"></span></div><div class="polaroid p4"><span class="photo-image four"></span></div><div class="gallery-center"><span class="photo-image"></span></div></div><p class="gallery-copy" data-gallery-copy>Des photos…</p><button class="primary" type="button" data-gallery-next>Lequel ?</button></section>
+			<section class="screen" data-screen="missing"><p class="eyebrow">La photo manquante</p><h2>Il en manque une.</h2><div class="blank-photo"><span class="blank-mark">?</span></div><p class="missing-copy" data-missing-copy> </p></section>
+			<section class="screen" data-screen="machine"><p class="eyebrow">Un dernier geste</p><div class="machine" data-machine><div class="machine-slot"></div><p class="machine-label">Préparation d’un nouveau souvenir…</p><div class="bar"><span></span></div><div class="machine-paper"></div></div><div class="after-copy" data-after-copy></div></section>
+			<section class="screen" data-screen="reveal"><div class="particles"><i></i><i></i><i></i><i></i></div><p class="eyebrow">Pour la suite</p><div class="blank-photo"><strong>À remplir.</strong></div><p class="after-copy"><strong>À remplir.</strong>Avec les prochains souvenirs que tu choisiras de garder.</p><p class="final-line">Parce que les photos sont quand même mieux ailleurs que perdues au milieu de 12 000 photos dans un téléphone. 😂</p><div class="final-seven">7 / 7 ✓</div><div class="final-title">Tous les cadeaux sont débloqués</div><div class="unlocked">🎁 Cadeau n°7 débloqué</div><button class="primary" type="button" data-discover>Découvrir le dernier cadeau</button></section>
+			<section class="screen" data-screen="physical"><p class="eyebrow">Le dernier paquet</p><h2>Prends le temps de regarder.</h2><p class="lead">Quand tu l’auras ouvert, confirme ici.</p><button class="primary" type="button" data-opened>Je l’ai ouvert</button></section>
+			<section class="screen" data-screen="opened"><p class="eyebrow">La dernière page</p><div class="opened-copy"><strong>7 cadeaux.</strong><strong>7 épreuves.</strong><strong>7 / 7.</strong><br><span data-opened-lines>C’est terminé.</span></div><button class="primary" type="button" data-adventure>Continuer</button><p class="discover-status" role="status" aria-live="polite" data-adventure-status></p></section>
+			<section class="screen" data-screen="adventure"><h2>Il reste une dernière aventure. 🧭</h2><button class="primary" type="button" data-final>Continuer</button><p class="discover-status" role="status" aria-live="polite" data-final-status></p></section>
+		</div>
+		<a href="../interface/index.html" aria-label="Retour au menu principal" style="position:fixed;left:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:10;color:var(--muted);font:700 .68rem/1 'Trebuchet MS',sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;opacity:.75;">← Menu principal</a>
+	</main>
+	<script>
+		(function () {
+			var storageKey = "cadeau-7-progression";
+			// Remplacer cette constante plus tard par l’adresse de Terra Aventure.
+			var FINAL_ADVENTURE_URL = "";
+			// Définir ici l’ordre chronologique attendu par les quatre photos.
+			var chronologicalOrder = ["photo1", "photo2", "photo3", "photo4"];
+			// Choisir ici la photo utilisée par le puzzle.
+			var puzzlePhoto = "photo3";
+			var screens = document.querySelectorAll("[data-screen]");
+			var photoRow = document.querySelector("[data-photo-row]");
+			var orderMessage = document.querySelector("[data-order-message]");
+			var draggingPhoto = null, photoStartX = 0, photoStartY = 0;
+			var selectedPhoto = null;
+			var puzzle = document.querySelector("[data-puzzle]"), puzzleNote = document.querySelector("[data-puzzle-note]");
+			var puzzleOrder = [7,2,5,0,8,3,1,6,4], draggingPiece = null, pieceStart = null;
+			var selectedPiece = null;
+			var timers = [];
+			function later(fn, delay) { timers.push(window.setTimeout(fn, delay)); }
+			function show(name) { screens.forEach(function (screen) { screen.classList.toggle("active", screen.dataset.screen === name); }); }
+			function vibrate() { if (navigator.vibrate) { navigator.vibrate(18); } }
+			function photoPositions() { return Array.prototype.slice.call(photoRow.children); }
+			function shufflePhotos() { var photos = photoPositions().sort(function () { return Math.random() - .5; }); photos.forEach(function (photo) { photoRow.appendChild(photo); }); }
+			function isCorrect() { return photoPositions().every(function (photo, index) { return photo.dataset.photo === chronologicalOrder[index]; }); }
+			function checkOrder() { if (!isCorrect()) { orderMessage.textContent = "Presque… regarde encore une fois. 👀"; return; } photoPositions().forEach(function (photo) { photo.classList.add("correct"); }); orderMessage.textContent = "Certains souvenirs restent bien à leur place. ✓"; vibrate(); later(function () { show("puzzle"); buildPuzzle(); }, 950); }
+			function startPhoto(event) { event.preventDefault(); draggingPhoto = event.currentTarget; photoStartX = event.clientX; photoStartY = event.clientY; draggingPhoto.classList.add("dragging"); if (draggingPhoto.setPointerCapture) { try { draggingPhoto.setPointerCapture(event.pointerId); } catch (error) {} } }
+			function movePhoto(event) { if (!draggingPhoto) { return; } event.preventDefault(); draggingPhoto.style.translate = (event.clientX - photoStartX) + "px " + (event.clientY - photoStartY) + "px"; }
+			function endPhoto(event) { if (!draggingPhoto) { return; } event.preventDefault(); var target = document.elementFromPoint(event.clientX, event.clientY); var other = target && target.closest ? target.closest(".polaroid") : null; if (other && other !== draggingPhoto && other.parentNode === photoRow) { var photos = photoPositions(); var from = photos.indexOf(draggingPhoto), to = photos.indexOf(other); if (from < to) { photoRow.insertBefore(draggingPhoto, other.nextSibling); } else { photoRow.insertBefore(draggingPhoto, other); } } draggingPhoto.style.translate = ""; draggingPhoto.classList.remove("dragging"); draggingPhoto = null; checkOrder(); }
+			function selectPhoto(event) { if (event.target.closest && event.target.closest(".polaroid") !== event.currentTarget) { return; } var photo = event.currentTarget; if (selectedPhoto === photo) { photo.classList.remove("selected"); selectedPhoto = null; return; } if (!selectedPhoto) { selectedPhoto = photo; photo.classList.add("selected"); orderMessage.textContent = "Maintenant, touche la photo à échanger"; return; } var photos = photoPositions(), first = photos.indexOf(selectedPhoto), second = photos.indexOf(photo); if (first < second) { photoRow.insertBefore(photo, selectedPhoto); } else { photoRow.insertBefore(selectedPhoto, photo); } selectedPhoto.classList.remove("selected"); selectedPhoto = null; orderMessage.textContent = "Touche deux photos pour les échanger, ou fais-les glisser"; checkOrder(); }
+			function moveSelected(event) { if (!selectedPhoto) { orderMessage.textContent = "Sélectionne d’abord une photo"; return; } event.preventDefault(); var photos = photoPositions(), index = photos.indexOf(selectedPhoto), direction = event.currentTarget.dataset.move === "left" ? -1 : 1, target = photos[index + direction]; if (!target) { return; } var placeholder = document.createComment("photo-position"); photoRow.replaceChild(placeholder, selectedPhoto); photoRow.replaceChild(selectedPhoto, target); photoRow.replaceChild(target, placeholder); selectedPhoto.classList.remove("selected"); orderMessage.textContent = "La photo a bougé"; checkOrder(); }
+			function buildPuzzle() { puzzle.innerHTML = ""; puzzleOrder.forEach(function (correctPosition, slot) { var piece = document.createElement("button"); piece.type = "button"; piece.className = "piece"; piece.dataset.pos = correctPosition; piece.dataset.slot = slot; piece.style.setProperty("--puzzle-image", "url(\"photo.jpg\")"); piece.style.backgroundPosition = (correctPosition % 3) * 50 + "% " + Math.floor(correctPosition / 3) * 50 + "%"; piece.addEventListener("pointerdown", startPiece); piece.addEventListener("pointerup", endPiece); piece.addEventListener("click", selectPiece); puzzle.appendChild(piece); }); }
+			function startPiece(event) { event.preventDefault(); draggingPiece = event.currentTarget; pieceStart = draggingPiece; draggingPiece.classList.add("dragging"); }
+			function endPiece(event) { if (!draggingPiece) { return; } event.preventDefault(); var target = document.elementFromPoint(event.clientX, event.clientY); var other = target && target.closest ? target.closest(".piece") : null; if (other && other !== draggingPiece) { var pieces = Array.prototype.slice.call(puzzle.children), a = pieces.indexOf(draggingPiece), b = pieces.indexOf(other); puzzle.insertBefore(other, pieces[a]); if (a < b) { puzzle.insertBefore(draggingPiece, pieces[b]); } else { puzzle.insertBefore(draggingPiece, pieces[b + 1] || null); } } draggingPiece.classList.remove("dragging"); draggingPiece = null; checkPuzzle(); }
+			function selectPiece(event) { if (event.target.closest && event.target.closest(".piece") !== event.currentTarget) { return; } var piece = event.currentTarget; if (selectedPiece === piece) { piece.classList.remove("selected"); selectedPiece = null; return; } if (!selectedPiece) { selectedPiece = piece; piece.classList.add("selected"); puzzleNote.textContent = "Maintenant, touche le morceau à échanger"; return; } var pieces = Array.prototype.slice.call(puzzle.children), first = pieces.indexOf(selectedPiece), second = pieces.indexOf(piece), placeholder = document.createComment("piece-position"); puzzle.replaceChild(placeholder, selectedPiece); puzzle.replaceChild(selectedPiece, piece); puzzle.replaceChild(piece, placeholder); selectedPiece.classList.remove("selected"); selectedPiece = null; puzzleNote.textContent = "Les morceaux s’assemblent petit à petit…"; checkPuzzle(); }
+			function checkPuzzle() { var solved = Array.prototype.every.call(puzzle.children, function (piece, index) { return Number(piece.dataset.pos) === index; }); if (!solved) { puzzleNote.textContent = "Les morceaux s’assemblent petit à petit…"; return; } Array.prototype.forEach.call(puzzle.children, function (piece) { piece.classList.add("placed"); }); puzzleNote.textContent = "Voilà. Beaucoup mieux."; vibrate(); later(function () { show("gallery"); gallerySequence(); }, 1000); }
+			function gallerySequence() { var copy = document.querySelector("[data-gallery-copy]"); copy.textContent = "Des photos…"; later(function () { copy.textContent = "des moments…"; }, 1100); later(function () { copy.textContent = "et beaucoup de souvenirs."; }, 2200); }
+			function startMissing() { show("missing"); var copy = document.querySelector("[data-missing-copy]"); later(function () { copy.textContent = "Celle-ci."; }, 1500); later(function () { copy.textContent = "Impossible de la retrouver…"; }, 2700); later(function () { copy.textContent = "Normal."; }, 4700); later(function () { copy.textContent = "Elle n’existe pas encore."; }, 6000); later(function () { show("machine"); startMachine(); }, 7600); }
+			function startMachine() { var machine = document.querySelector("[data-machine]"), after = document.querySelector("[data-after-copy]"); machine.classList.add("preparing"); later(function () { after.innerHTML = "<strong>À remplir.</strong>Avec les prochains souvenirs que tu choisiras de garder."; }, 4100); later(function () { localStorage.setItem(storageKey, "unlocked"); show("reveal"); }, 5400); }
+			show(localStorage.getItem(storageKey) === "completed" ? "opened" : localStorage.getItem(storageKey) === "unlocked" ? "reveal" : "intro");
+			document.querySelector("[data-start]").addEventListener("click", function () { shufflePhotos(); show("order"); });
+			Array.prototype.forEach.call(photoRow.children, function (photo) { photo.addEventListener("pointerdown", startPhoto); photo.addEventListener("click", selectPhoto); });
+			document.addEventListener("pointermove", movePhoto, { passive: false });
+			document.addEventListener("pointerup", endPhoto, { passive: false });
+			document.addEventListener("pointercancel", endPhoto, { passive: false });
+			document.querySelectorAll("[data-move]").forEach(function (button) { button.addEventListener("click", moveSelected); });
+			document.querySelector("[data-gallery-next]").addEventListener("click", startMissing);
+			document.querySelector("[data-discover]").addEventListener("click", function () { show("physical"); });
+			document.querySelector("[data-opened]").addEventListener("click", function () { localStorage.setItem(storageKey, "completed"); show("opened"); });
+			document.querySelector("[data-adventure]").addEventListener("click", function () { var lines = document.querySelector("[data-opened-lines]"); lines.textContent = "Cette fois, c’est terminé."; later(function () { lines.textContent = "…"; }, 2000); later(function () { lines.textContent = "Enfin…"; }, 4000); later(function () { lines.textContent = "C’est ce que tu pensais."; }, 5200); later(function () { show("adventure"); }, 7000); });
+			document.querySelector("[data-final]").addEventListener("click", function () { if (FINAL_ADVENTURE_URL) { window.location.href = FINAL_ADVENTURE_URL; } else { document.querySelector("[data-final-status]").textContent = "La dernière aventure sera bientôt disponible."; } });
+		}());
+	</script>
+</body>
+</html>

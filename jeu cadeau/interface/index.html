@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#10131d">
+	<title>Les 7 cadeaux</title>
+	<style>
+		:root { color-scheme: dark; --ink:#10131d; --panel:#191e2a; --paper:#f5efe2; --muted:#aeb6c4; --gold:#e7bd72; --coral:#ee766b; --cyan:#91d9e8; }
+		* { box-sizing:border-box; }
+		body { margin:0; min-width:320px; min-height:100svh; color:var(--paper); font-family:Georgia,"Times New Roman",serif; background:radial-gradient(circle at 50% 0,#30394c 0,transparent 38%),linear-gradient(135deg,#10131d,#080a10 70%); }
+		main { width:min(100%,1100px); margin:auto; padding:clamp(42px,8vw,90px) 20px 50px; }
+		header { max-width:680px; margin:0 auto 42px; text-align:center; animation:rise .8s ease both; }
+		.eyebrow { margin:0 0 18px; color:var(--gold); font:700 .7rem/1 "Trebuchet MS",sans-serif; letter-spacing:.28em; text-transform:uppercase; }
+		h1 { margin:0; font-size:clamp(3rem,9vw,6rem); font-weight:normal; line-height:.98; }
+		.subtitle { max-width:500px; margin:22px auto 0; color:var(--muted); font-size:1.15rem; line-height:1.55; }
+		.gifts { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+		.gift { position:relative; display:flex; min-height:210px; flex-direction:column; justify-content:space-between; padding:20px 18px 18px; overflow:hidden; border:1px solid rgba(245,239,226,.14); border-radius:7px; background:linear-gradient(145deg,rgba(25,30,42,.95),rgba(18,21,30,.88)); color:var(--paper); text-decoration:none; box-shadow:0 14px 30px rgba(0,0,0,.22); animation:cardIn .7s ease both; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+		.gift::after { content:""; position:absolute; right:-28px; top:-33px; width:110px; height:110px; border:1px solid var(--accent); border-radius:50%; opacity:.22; }
+		.gift:hover,.gift:focus-visible { border-color:var(--accent); box-shadow:0 18px 38px rgba(0,0,0,.4),0 0 22px color-mix(in srgb,var(--accent),transparent 75%); outline:none; transform:translateY(-6px); }
+		.gift:nth-child(2){--accent:var(--cyan);animation-delay:.08s}.gift:nth-child(3){--accent:var(--coral);animation-delay:.16s}.gift:nth-child(4){--accent:#c995eb;animation-delay:.24s}.gift:nth-child(5){--accent:#f2a66a;animation-delay:.32s}.gift:nth-child(6){--accent:var(--gold);animation-delay:.4s}.gift:nth-child(7){--accent:#d7d0c0;animation-delay:.48s}.gift:first-child{--accent:#81b7eb;animation-delay:0s}
+		.number { color:var(--accent); font:700 .68rem/1 "Trebuchet MS",sans-serif; letter-spacing:.18em; }
+		.icon { margin-top:23px; color:var(--accent); font:normal 2.8rem/1 Georgia,serif; text-shadow:0 0 22px color-mix(in srgb,var(--accent),transparent 55%); }
+		.gift h2 { margin:18px 0 0; font-size:1.35rem; font-weight:normal; }
+		.meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:19px; color:var(--muted); font:700 .65rem/1.2 "Trebuchet MS",sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+		.status.done { color:var(--accent); }
+		.footer { margin:36px 0 0; color:rgba(174,182,196,.65); text-align:center; font: .76rem/1.5 "Trebuchet MS",sans-serif; letter-spacing:.1em; }
+		@keyframes rise { from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:none} } @keyframes cardIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+		@media (max-width:800px) { .gifts{grid-template-columns:repeat(2,1fr)} }
+		@media (max-width:430px) { main{padding:40px 14px 34px}.gifts{gap:10px}.gift{min-height:185px;padding:16px 14px 15px}.icon{margin-top:16px;font-size:2.4rem}.gift h2{font-size:1.15rem}.meta{font-size:.58rem;flex-wrap:wrap} }
+		@media (prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+	</style>
+</head>
+<body>
+	<main>
+		<header><p class="eyebrow">Un petit parcours en sept étapes</p><h1>Les 7 cadeaux</h1><p class="subtitle">Choisis une étape pour commencer son expérience.</p></header>
+		<section class="gifts" aria-label="Les cadeaux">
+			<a class="gift" href="../bracelet/index.html" data-key="cadeau-1-progression"><span><span class="number">01 / 07</span><span class="icon">◌</span><h2>Un souvenir retrouvé</h2></span><span class="meta"><span>Bracelet</span><span class="status">À découvrir</span></span></a>
+			<a class="gift" href="../bouillotte/index.html" data-key="cadeau-2-progression"><span><span class="number">02 / 07</span><span class="icon">♨</span><h2>Un peu de chaleur</h2></span><span class="meta"><span>Douceur</span><span class="status">À découvrir</span></span></a>
+			<a class="gift" href="../cars/index.html" data-key="cadeau-3-progression"><span><span class="number">03 / 07</span><span class="icon">➤</span><h2>Réunis le duo</h2></span><span class="meta"><span>Virée nocturne</span><span class="status">À découvrir</span></span></a>
+			<a class="gift" href="../doudou/index.html" data-key="cadeau-4-progression"><span><span class="number">04 / 07</span><span class="icon">✦</span><h2>Une étape absurde</h2></span><span class="meta"><span>Surprise</span><span class="status">À découvrir</span></span></a>
+			<a class="gift" href="../bougie/index.html" data-key="cadeau-5-progression"><span><span class="number">05 / 07</span><span class="icon">◒</span><h2>Une petite lumière</h2></span><span class="meta"><span>Ambiance</span><span class="status">À découvrir</span></span></a>
+			<a class="gift" href="../collier/index.html" data-key="cadeau-6-progression"><span><span class="number">06 / 07</span><span class="icon">♦</span><h2>Le secret caché</h2></span><span class="meta"><span>Écrin</span><span class="status">À découvrir</span></span></a>
+			<a class="gift" href="../mini%20imprimante/index.html" data-key="cadeau-7-progression"><span><span class="number">07 / 07</span><span class="icon">▣</span><h2>Le dernier souvenir</h2></span><span class="meta"><span>Final</span><span class="status">À découvrir</span></span></a>
+		</section>
+		<p class="footer">Chaque cadeau garde son propre parcours.</p>
+	</main>
+	<script>
+		(function () {
+			document.querySelectorAll("[data-key]").forEach(function (card) {
+				var status = card.querySelector(".status");
+				var value = localStorage.getItem(card.dataset.key);
+				if (value === "unlocked" || value === "completed") { status.textContent = "Débloqué"; status.classList.add("done"); }
+			});
+		}());
+	</script>
+</body>
+</html>

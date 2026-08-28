@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+	<meta name="theme-color" content="#090d18">
+	<title>Cadeau n°3</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			--ink: #090d18;
+			--road: #202736;
+			--red: #f04445;
+			--blue: #8ddcf4;
+			--white: #f3f5fa;
+			--muted: #a9b4c9;
+			--yellow: #ffd25f;
+		}
+		* { box-sizing: border-box; }
+		html, body { min-width: 320px; min-height: 100%; }
+		body {
+			margin: 0;
+			background: radial-gradient(circle at 50% 35%, #1c2940 0, var(--ink) 58%, #05070d 100%);
+			color: var(--white);
+			font-family: "Trebuchet MS", Arial, sans-serif;
+			overflow: hidden;
+			touch-action: manipulation;
+		}
+		main { position: relative; display: grid; min-height: 100svh; place-items: center; padding: 28px 18px; overflow: hidden; }
+		main::before, main::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22%; opacity: .25; background: repeating-linear-gradient(110deg, transparent 0 28px, rgba(141, 220, 244, .08) 29px 31px, transparent 32px 80px); animation: roadGlow 6s linear infinite; }
+		main::before { left: 0; } main::after { right: 0; animation-delay: -3s; transform: scaleX(-1); }
+		.topline { position: absolute; top: max(27px, env(safe-area-inset-top)); left: 50%; z-index: 3; color: var(--muted); font-size: .7rem; font-weight: bold; letter-spacing: .24em; transform: translateX(-50%); }
+		.scene { position: relative; z-index: 1; width: min(100%, 510px); margin: auto; }
+		.screen { display: none; text-align: center; animation: enter .7s cubic-bezier(.2, .8, .2, 1) both; }
+		.screen.active { display: block; }
+		.kicker { margin: 0 0 17px; color: var(--yellow); font-size: .72rem; font-weight: bold; letter-spacing: .25em; text-transform: uppercase; }
+		h1, h2 { margin: 0; font-weight: 900; line-height: .98; letter-spacing: -.04em; }
+		h1 { font-size: clamp(3.4rem, 17vw, 6.2rem); text-transform: uppercase; text-shadow: 5px 5px 0 rgba(240, 68, 69, .2); }
+		h2 { font-size: clamp(2rem, 9vw, 3.2rem); }
+		.lead { max-width: 410px; margin: 25px auto 0; color: var(--muted); font: 1.14rem/1.55 Georgia, serif; }
+		button { width: 100%; min-height: 56px; border: 1px solid rgba(243, 245, 250, .26); border-radius: 4px; background: rgba(13, 19, 32, .8); color: var(--white); font: 800 1rem/1.2 "Trebuchet MS", sans-serif; letter-spacing: .05em; cursor: pointer; touch-action: manipulation; transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+		button:hover, button:focus-visible { border-color: var(--blue); background: rgba(141, 220, 244, .13); box-shadow: 0 0 22px rgba(141, 220, 244, .18); outline: none; transform: translateY(-2px); }
+		.start { max-width: 230px; margin: 34px auto 0; background: var(--red); border-color: transparent; box-shadow: 0 0 28px rgba(240, 68, 69, .3); }
+		.locked { max-width: 390px; margin: 26px auto 0; color: var(--muted); font: 1.05rem/1.6 Georgia, serif; }
+		.back { max-width: 230px; margin: 28px auto 0; color: var(--blue); background: transparent; }
+		.episode { margin: 0 0 18px; color: var(--yellow); font-size: .7rem; font-weight: bold; letter-spacing: .2em; text-transform: uppercase; }
+		.road { position: relative; width: 100%; height: 265px; margin: 23px auto 20px; border: 1px solid rgba(141, 220, 244, .16); border-radius: 8px; overflow: hidden; background: var(--road); box-shadow: 0 15px 35px rgba(0, 0, 0, .3); }
+		.road::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 54px, rgba(255,255,255,.52) 55px 59px, transparent 60px 112px); opacity: .3; animation: laneMove 1s linear infinite; }
+		.lane-line { position: absolute; top: 0; bottom: 0; width: 2px; border-left: 2px dashed rgba(243, 245, 250, .24); }
+		.lane-line.one { left: 33%; } .lane-line.two { left: 66%; }
+		.car { position: absolute; z-index: 2; width: 54px; height: 83px; border-radius: 17px 17px 10px 10px; box-shadow: 0 7px 13px rgba(0,0,0,.45); transition: left .8s cubic-bezier(.2,.8,.2,1), top .8s cubic-bezier(.2,.8,.2,1), transform .15s ease; }
+		.car::before { content: ""; position: absolute; left: 9px; right: 9px; top: 18px; height: 24px; border-radius: 8px; background: rgba(8, 15, 28, .72); border: 2px solid rgba(255,255,255,.3); }
+		.car::after { content: ""; position: absolute; left: -5px; right: -5px; top: 12px; height: 14px; border-radius: 5px; border-top: 4px solid #080b12; border-bottom: 4px solid #080b12; opacity: .8; }
+		.car-name { position: absolute; top: 49px; left: 50%; z-index: 1; color: #fff; font-size: .46rem; font-weight: 900; letter-spacing: .04em; text-shadow: 1px 1px 2px #000; transform: translateX(-50%); }
+		.car.red { left: 18%; top: 35px; background: linear-gradient(90deg, #bb2937, #ff6260); } .car.blue { right: 18%; bottom: 35px; background: linear-gradient(90deg, #59b7d9, #c1f4ff); }
+		.barrier { position: absolute; left: 50%; top: 50%; z-index: 3; width: 145px; height: 38px; border: 2px solid #f6ba4d; border-radius: 4px; background: repeating-linear-gradient(135deg, #f6ba4d 0 13px, #242936 13px 26px); box-shadow: 0 4px 15px rgba(0,0,0,.55); transform: translate(-50%, -50%); touch-action: none; }
+		.barrier::after { content: "GLISSE"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: .65rem; font-weight: bold; letter-spacing: .15em; text-shadow: 1px 1px 2px #000; }
+		.barrier.removed { opacity: 0; transform: translate(-50%, -145%) scale(.8); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+		.game-note { min-height: 25px; margin: 0 0 13px; color: var(--blue); font-size: .95rem; font-weight: bold; }
+		.choice-road { position: relative; display: grid; gap: 8px; margin: 22px auto; padding: 16px; border-radius: 8px; background: var(--road); }
+		.choice-road::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed rgba(255,255,255,.22); }
+		.choice { position: relative; z-index: 1; background: #2d374b; }
+		.choice.correct { border-color: var(--blue); }
+		.speed { margin: 0 0 6px; color: var(--yellow); font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+		.speed small { color: var(--muted); font-size: .7rem; letter-spacing: .1em; }
+		.finish-road { height: 230px; background: var(--road); }
+		.finish-road::after { content: ""; position: absolute; right: 30px; top: 0; bottom: 0; width: 30px; background: repeating-linear-gradient(0deg, #fff 0 13px, #111 13px 26px); background-size: 30px 26px; }
+		.go { position: relative; z-index: 2; max-width: 260px; min-height: 70px; margin: 20px auto 0; border: 0; border-radius: 50px; background: var(--red); font-size: 1.6rem; box-shadow: 0 0 30px rgba(240,68,69,.35); user-select: none; -webkit-user-select: none; touch-action: none; }
+		.go.going { background: #ff7169; transform: scale(.97); box-shadow: 0 0 42px rgba(240,68,69,.65); }
+		.speed-lines { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(90deg, transparent 0 20px, rgba(255,255,255,.25) 21px 23px, transparent 24px 48px); animation: laneMove .35s linear infinite; transition: opacity .2s; }
+		.finish-road.accelerating .speed-lines { opacity: 1; }
+		.finish-road .car { top: 73px; bottom: auto; } .finish-road .car.red { left: 15%; } .finish-road .car.blue { right: 15%; top: 128px; }
+		.finish-road.arrived .car.red { left: 47%; top: 72px; } .finish-road.arrived .car.blue { right: 47%; top: 128px; }
+		.finish { position: relative; }
+		.finish-flag { margin: 0 0 18px; font-size: 4rem; animation: flagWave .8s ease-in-out infinite alternate; }
+		.final-copy { margin: 20px auto 0; color: var(--muted); font: 1.18rem/1.5 Georgia, serif; }
+		.final-copy + .final-copy { margin-top: 15px; color: var(--white); animation: arriveText 1s .9s both; }
+		.deblocked { margin: 27px 0 0; color: var(--yellow); font-size: .8rem; font-weight: bold; letter-spacing: .2em; }
+		.discover { max-width: 250px; margin: 26px auto 0; background: var(--blue); color: #08131e; border: 0; }
+		.particles { position: absolute; inset: 0; pointer-events: none; }
+		.particles i { position: absolute; width: 7px; height: 7px; background: var(--yellow); animation: confetti 1.4s ease-out both; }
+		.particles i:nth-child(1) { left: 20%; } .particles i:nth-child(2) { left: 38%; background: var(--red); animation-delay: .12s; } .particles i:nth-child(3) { left: 59%; background: var(--blue); animation-delay: .2s; } .particles i:nth-child(4) { left: 79%; background: var(--yellow); animation-delay: .28s; }
+		@keyframes enter { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+		@keyframes arriveText { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+		@keyframes laneMove { from { background-position: 0 0; } to { background-position: 112px 0; } }
+		@keyframes roadGlow { from { background-position: 0 0; } to { background-position: 0 160px; } }
+		@keyframes flagWave { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+		@keyframes confetti { from { top: 12%; transform: rotate(0); opacity: 1; } to { top: 82%; transform: rotate(280deg); opacity: 0; } }
+		@media (max-width: 430px) { main { padding-left: 14px; padding-right: 14px; } .road { height: 235px; } .car { width: 46px; height: 72px; } .barrier { width: 128px; } .finish-road { height: 210px; } }
+		@media (prefers-reduced-motion: reduce) { .scene *, .scene *::before, .scene *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+		/* Cinematic night-drive experience */
+		.scene { display: none; }
+		.cinema { position: relative; z-index: 2; width: min(100%, 560px); margin: auto; text-align: center; animation: enter .7s ease both; }
+		.cinema-screen { display: none; }
+		.cinema-screen.active { display: block; }
+		.cinema h1 { font-size: clamp(3.4rem, 16vw, 6rem); }
+		.cinema h2 { font-size: clamp(1.9rem, 8vw, 3rem); }
+		.cinema-lead { max-width: 390px; margin: 23px auto 0; color: var(--muted); font: 1.2rem/1.55 Georgia, serif; }
+		.drive-button { max-width: 250px; margin: 32px auto 0; background: var(--red); border-color: transparent; box-shadow: 0 0 30px rgba(240, 68, 69, .35); }
+		.drive-scene { position: relative; height: min(60svh, 430px); min-height: 320px; margin: 20px auto 0; overflow: hidden; border: 1px solid rgba(141, 220, 244, .2); border-radius: 9px; background: linear-gradient(#081426 0 45%, #172235 46% 100%); box-shadow: 0 18px 40px rgba(0, 0, 0, .4); touch-action: none; }
+		.stars { position: absolute; inset: 0 0 49%; background-image: radial-gradient(circle, rgba(255,255,255,.9) 0 1px, transparent 1.5px); background-size: 47px 39px; opacity: .65; }
+		.mountain { position: absolute; left: -10%; right: -10%; bottom: 46%; height: 30%; background: #111b2b; clip-path: polygon(0 100%, 12% 50%, 23% 82%, 38% 18%, 49% 70%, 64% 30%, 79% 73%, 90% 40%, 100% 100%); opacity: .95; }
+		.mountain.back { bottom: 43%; height: 26%; background: #1d2b3d; opacity: .7; transform: scaleX(1.12); }
+		.town { position: absolute; left: 0; right: 0; bottom: 44%; height: 17%; opacity: 0; transition: opacity 2s ease; background: repeating-linear-gradient(90deg, transparent 0 26px, #111927 27px 50px), linear-gradient(transparent 0 20%, #131b2a 21% 100%); }
+		.town::after { content: ""; position: absolute; left: 10%; right: 10%; top: 21%; height: 7px; background: repeating-linear-gradient(90deg, #ffc45c 0 4px, transparent 4px 25px); box-shadow: 0 0 15px #f5a84b; }
+		.drive-scene.arriving .town { opacity: 1; }
+		.cars-garage { position: absolute; right: 7%; bottom: 46%; z-index: 2; width: 96px; height: 48px; border: 2px solid #e84e56; border-radius: 5px 5px 0 0; background: #18233a; box-shadow: 0 0 16px rgba(240, 68, 69, .45); opacity: .9; }
+		.cars-garage::before { content: "★ GARAGE ★"; position: absolute; left: 7px; right: 7px; top: -18px; padding: 3px 0; color: #ffd25f; background: #8e303b; font: 700 .42rem/1 "Trebuchet MS", sans-serif; letter-spacing: .08em; box-shadow: 0 0 12px rgba(255, 210, 95, .4); }
+		.cars-garage::after { content: ""; position: absolute; left: 27px; bottom: 0; width: 40px; height: 29px; border: 2px solid #f6bb62; background: repeating-linear-gradient(90deg, #27324a 0 8px, #0b1120 8px 16px); }
+		.route-sign { position: absolute; left: 8%; bottom: 47%; z-index: 2; width: 50px; height: 42px; border: 2px solid #f3f5fa; border-radius: 50%; background: #bd3846; color: #fff; font: 800 .44rem/1 "Trebuchet MS", sans-serif; box-shadow: 0 0 12px rgba(240, 68, 69, .35); opacity: .95; }
+		.route-sign::after { content: "ROUTE 66"; position: absolute; top: 16px; left: 0; right: 0; text-align: center; }
+		.route-sign::before { content: ""; position: absolute; top: 40px; left: 24px; width: 2px; height: 48px; background: #aeb9c9; }
+		.cactus { position: absolute; z-index: 2; bottom: 45%; width: 14px; height: 39px; border-radius: 8px 8px 2px 2px; background: #56a789; box-shadow: 0 0 11px rgba(86, 167, 137, .3); }
+		.cactus::before, .cactus::after { content: ""; position: absolute; bottom: 10px; width: 11px; height: 19px; border: 5px solid #56a789; border-bottom: 0; border-radius: 9px 9px 0 0; }
+		.cactus::before { left: -10px; } .cactus::after { right: -10px; height: 13px; }
+		.cactus.one { left: 26%; transform: scale(.75); } .cactus.two { right: 25%; transform: scale(.55); }
+		.drive-scene.moving .cars-garage, .drive-scene.moving .route-sign, .drive-scene.moving .cactus { animation: sceneryBob 1.1s ease-in-out infinite alternate; }
+		.road-floor { position: absolute; left: -15%; right: -15%; bottom: -17%; height: 68%; transform: perspective(250px) rotateX(24deg); transform-origin: bottom; background: #202a36; border-top: 2px solid rgba(255,255,255,.15); }
+		.road-floor::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 42px, rgba(255,255,255,.8) 43px 49px, transparent 50px 92px); background-size: 100% 115px; opacity: .25; }
+		.road-edge { position: absolute; left: 12%; right: 12%; bottom: 0; height: 100%; border-left: 2px solid rgba(255, 202, 92, .45); border-right: 2px solid rgba(255, 202, 92, .45); }
+		.drive-car { position: absolute; z-index: 3; bottom: 15%; width: 54px; height: 84px; border-radius: 17px 17px 10px 10px; box-shadow: 0 0 21px rgba(240,68,69,.5), 0 8px 14px #05080d; transition: left 2.5s cubic-bezier(.2,.8,.2,1), bottom 2.5s ease; }
+		.drive-car::before { content: ""; position: absolute; left: 9px; right: 9px; top: 16px; height: 27px; border-radius: 8px; background: #101a29; border: 2px solid rgba(255,255,255,.32); }
+		.drive-car::after { content: attr(data-name); position: absolute; left: 0; right: 0; bottom: 12px; color: #fff; font-size: .5rem; font-weight: 900; letter-spacing: .05em; text-shadow: 1px 1px 2px #000; }
+		.drive-car.image-car { width: 105px; height: 76px; border-radius: 14px; background: transparent; overflow: hidden; }
+		.drive-car.image-car::before, .drive-car.image-car::after { display: none; }
+		.drive-car.image-car img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+		.drive-car.red { left: 42%; background: linear-gradient(90deg, #b82738, #ff6260); }
+		.drive-car.blue { left: 60%; bottom: 25%; opacity: 0; background: linear-gradient(90deg, #55b7d9, #c4f3ff); box-shadow: 0 0 21px rgba(141,220,244,.5), 0 8px 14px #05080d; }
+		.drive-scene.arriving .drive-car.blue { opacity: 1; left: 48%; bottom: 25%; }
+		.drive-scene.arriving .drive-car.red { left: 40%; bottom: 15%; }
+		.drive-scene.moving .road-floor::before { opacity: .72; animation: roadScroll .42s linear infinite; }
+		.drive-scene.moving .mountain { animation: landscapeDrift 2.4s ease-in-out infinite alternate; }
+		.drive-scene.moving .mountain.back { animation-duration: 4.5s; }
+		.drive-scene.moving .stars { animation: starDrift 5s linear infinite; }
+		.drive-scene.moving .drive-car.red { animation: carCruise .38s ease-in-out infinite alternate; }
+		.sign { position: absolute; z-index: 4; right: 9%; top: 23%; width: 150px; padding: 12px 9px; border: 2px solid #f7cd74; border-radius: 3px; background: #1b3342; color: #ffe29c; font: 800 .8rem/1.25 "Trebuchet MS", sans-serif; box-shadow: 0 0 17px rgba(255, 190, 84, .25); opacity: 0; transform: translateX(30px) rotate(2deg); transition: opacity .6s ease, transform .6s ease; }
+		.sign.visible { opacity: 1; transform: translateX(0) rotate(2deg); }
+		.drive-hint { min-height: 28px; margin: 15px 0 0; color: var(--blue); font-weight: bold; }
+		.drive-hold { max-width: 280px; min-height: 64px; margin: 10px auto 0; border-radius: 40px; background: rgba(240, 68, 69, .85); border-color: transparent; font-size: 1.2rem; user-select: none; touch-action: none; }
+		.drive-hold.holding { transform: scale(.97); box-shadow: 0 0 32px rgba(240, 68, 69, .7); }
+		.final-lead { max-width: 430px; margin: 20px auto 0; color: var(--muted); font: 1.2rem/1.55 Georgia, serif; }
+		.final-lead + .final-lead { margin-top: 17px; color: var(--white); animation: arriveText 1s 1s both; }
+		.cinema .deblocked { margin-top: 28px; }
+		@keyframes roadScroll { from { background-position: 0 0; } to { background-position: 0 115px; } }
+		@keyframes landscapeDrift { from { transform: translateX(-9px) scaleX(1.02); } to { transform: translateX(9px) scaleX(1.08); } }
+		@keyframes starDrift { from { background-position: 0 0; } to { background-position: 47px 39px; } }
+		@keyframes carCruise { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-5px) rotate(1deg); } }
+		@keyframes sceneryBob { from { translate: 0 0; } to { translate: 0 -4px; } }
+		@media (max-width: 430px) { .drive-scene { min-height: 300px; } .drive-car { width: 45px; height: 71px; } .drive-car.image-car { width: 84px; height: 62px; } .sign { width: 130px; font-size: .72rem; } }
+	</style>
+</head>
+<body>
+	<main>
+		<div class="topline">3/7</div>
+		<div class="scene">
+			<section class="screen" data-screen="locked">
+				<p class="kicker">Une nouvelle étape</p>
+				<h1>Cadeau n°3</h1>
+				<p class="locked">Le cadeau n°2 doit d’abord être terminé avant de poursuivre la course.</p>
+				<a class="back" href="../bouillotte/">Retourner au cadeau n°2</a>
+			</section>
+			<section class="screen" data-screen="intro">
+				<p class="kicker">Cadeau n°3 · 3/7</p>
+				<h1>Réunis<br>le duo</h1>
+				<p class="lead">Deux chemins. Deux voitures. Une seule destination.</p>
+				<button class="start" type="button" data-start>Démarrer 🏁</button>
+			</section>
+
+			<section class="screen" data-screen="one">
+				<p class="episode">Épreuve 1 · Ouvrir la route</p>
+				<h2>Libère le passage</h2>
+				<div class="road" data-road-one>
+					<div class="lane-line one"></div><div class="lane-line two"></div>
+					<div class="car red"><span class="car-name">FLASH</span></div><div class="car blue"><span class="car-name">SALLY</span></div>
+					<div class="barrier" data-barrier aria-label="Barrière à faire glisser"></div>
+				</div>
+				<p class="game-note" data-note-one>Fais glisser la barrière hors de la route</p>
+			</section>
+
+			<section class="screen" data-screen="two">
+				<p class="episode">Épreuve 2 · Trouver la bonne route</p>
+				<h2>Quelle direction ?</h2>
+				<div class="choice-road">
+					<button class="choice" type="button" data-route="left">↖ Gauche</button>
+					<button class="choice" type="button" data-route="middle">↑ Tout droit</button>
+					<button class="choice" type="button" data-route="right">↗ Droite</button>
+				</div>
+				<p class="game-note" data-note-two>Choisis la route qui rapproche les deux voitures</p>
+			</section>
+
+			<section class="screen" data-screen="three">
+				<p class="episode">Épreuve 3 · Dernière ligne droite</p>
+				<p class="speed"><span data-speed>0</span> <small>KM/H</small></p>
+				<div class="road finish-road" data-finish-road>
+					<div class="speed-lines"></div><div class="car red"><span class="car-name">FLASH</span></div><div class="car blue"><span class="car-name">SALLY</span></div>
+				</div>
+				<p class="game-note">Maintiens GO pour les faire avancer ensemble</p>
+				<button class="go" type="button" data-go>GO</button>
+			</section>
+
+			<section class="screen finish" data-screen="finish">
+				<div class="particles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+				<div class="finish-flag" aria-hidden="true">🏁</div>
+				<h2>MISSION RÉUSSIE 🏁</h2>
+				<p class="final-copy">Les deux sont enfin réunis.</p>
+				<p class="final-copy">Et cette fois…<br>il n’y en a pas qu’un pour toi. 👀</p>
+				<div class="deblocked">🎁 Cadeau n°3 débloqué</div>
+				<button class="discover" type="button" data-discover>Découvrir mon cadeau</button>
+			</section>
+		</div>
+		<div class="cinema">
+			<section class="cinema-screen" data-cinema="intro">
+				<p class="kicker">Cadeau n°3 · 3/7</p><h1>Une petite<br>virée ?</h1>
+				<p class="cinema-lead">Deux chemins. Une nuit. Et peut-être quelqu’un au bout de la route.</p>
+				<button class="drive-button" type="button" data-drive-start>Prendre la route</button>
+			</section>
+			<section class="cinema-screen" data-cinema="drive">
+				<p class="kicker">La route est à toi</p>
+				<div class="drive-scene" data-drive-scene>
+					<div class="stars"></div><div class="mountain back"></div><div class="mountain"></div><div class="town"></div>
+					<div class="cars-garage" aria-hidden="true"></div><div class="route-sign" aria-hidden="true"></div><div class="cactus one" aria-hidden="true"></div><div class="cactus two" aria-hidden="true"></div>
+					<div class="road-floor"><div class="road-edge"></div></div>
+					<div class="sign" data-sign></div>
+					<div class="drive-car image-car red" data-name="FLASH"><img src="flash.png" alt="Flash McQueen"></div><div class="drive-car image-car blue" data-name="SALLY"><img src="sally.png" alt="Sally"></div>
+				</div>
+				<p class="drive-hint" data-drive-hint>Maintiens ton doigt sur l’écran pour avancer</p>
+				<button class="drive-hold" type="button" data-drive-hold>Maintenir pour avancer</button>
+			</section>
+			<section class="cinema-screen" data-cinema="finish">
+				<p class="kicker">La nuit s’achève</p><h2>DUO RETROUVÉ ✓</h2>
+				<p class="final-lead">Trouvée.</p>
+				<p class="final-lead">Certaines routes sont quand même plus belles à deux.</p>
+				<div class="deblocked">🎁 Cadeau n°3 débloqué</div>
+				<p class="cinema-lead">Petit indice… cette fois, il y en a deux. 👀</p>
+				<button class="discover" type="button" data-cinema-discover>Découvrir mon cadeau</button>
+			</section>
+		</div>
+		<a href="../interface/index.html" aria-label="Retour au menu principal" style="position:fixed;left:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:10;color:var(--muted);font:700 .68rem/1 'Trebuchet MS',sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;opacity:.75;">← Menu principal</a>
+	</main>
+	<script>
+		(function () {
+			var secondGiftKey = "cadeau-2-progression";
+			var thirdGiftKey = "cadeau-3-progression";
+			var screens = document.querySelectorAll("[data-screen]");
+			var barrier = document.querySelector("[data-barrier]");
+			var noteOne = document.querySelector("[data-note-one]");
+			var noteTwo = document.querySelector("[data-note-two]");
+			var finishRoad = document.querySelector("[data-finish-road]");
+			var goButton = document.querySelector("[data-go]");
+			var speedOutput = document.querySelector("[data-speed]");
+			var stage = "intro";
+			var barrierDragging = false;
+			var goHolding = false;
+			var barrierStartX = 0;
+			var barrierStartY = 0;
+			var raceProgress = 0;
+			var raceFrame = 0;
+			var lastRaceFrame = 0;
+
+			function show(name) {
+				stage = name;
+				screens.forEach(function (screen) { screen.classList.toggle("active", screen.dataset.screen === name); });
+			}
+
+			function startRaceLoop() {
+				lastRaceFrame = 0;
+				raceFrame = requestAnimationFrame(raceLoop);
+			}
+
+			function raceLoop(timestamp) {
+				if (!lastRaceFrame) { lastRaceFrame = timestamp; }
+				var elapsed = Math.min((timestamp - lastRaceFrame) / 1000, .1);
+				lastRaceFrame = timestamp;
+				if (goHolding) {
+					raceProgress = Math.min(100, raceProgress + elapsed * 14);
+					speedOutput.textContent = Math.round(30 + raceProgress * 1.35);
+					finishRoad.style.setProperty("--race-progress", raceProgress + "%");
+					finishRoad.querySelectorAll(".car").forEach(function (car) { car.style.transform = "translateX(" + (raceProgress * .28) + "px)"; });
+					if (raceProgress >= 100) {
+						goHolding = false;
+						goButton.classList.remove("going");
+						finishRoad.classList.remove("accelerating");
+						finishRoad.classList.add("arrived");
+						speedOutput.textContent = "0";
+						cancelAnimationFrame(raceFrame);
+						window.setTimeout(function () { localStorage.setItem(thirdGiftKey, "unlocked"); show("finish"); }, 850);
+						return;
+					}
+				}
+				raceFrame = requestAnimationFrame(raceLoop);
+			}
+
+			function beginBarrier(event) {
+				event.preventDefault();
+				barrierDragging = true;
+				barrierStartX = event.clientX;
+				barrierStartY = event.clientY;
+				if (barrier.setPointerCapture) { try { barrier.setPointerCapture(event.pointerId); } catch (error) {} }
+			}
+			function moveBarrier(event) {
+				if (!barrierDragging) { return; }
+				event.preventDefault();
+				var distance = Math.hypot(event.clientX - barrierStartX, event.clientY - barrierStartY);
+				if (distance > 55) {
+					barrierDragging = false;
+					barrier.classList.add("removed");
+					noteOne.textContent = "Passage ouvert ✓";
+					window.setTimeout(function () { show("two"); }, 850);
+				}
+			}
+			function endBarrier() { barrierDragging = false; }
+			function beginGo(event) {
+				event.preventDefault();
+				goHolding = true;
+				goButton.classList.add("going");
+				finishRoad.classList.add("accelerating");
+				if (event.pointerId !== undefined && goButton.setPointerCapture) { try { goButton.setPointerCapture(event.pointerId); } catch (error) {} }
+			}
+			function endGo(event) {
+				if (event) { event.preventDefault(); }
+				goHolding = false;
+				goButton.classList.remove("going");
+				finishRoad.classList.remove("accelerating");
+			}
+
+			var secondGiftComplete = localStorage.getItem(secondGiftKey) === "unlocked";
+			show(!secondGiftComplete ? "locked" : localStorage.getItem(thirdGiftKey) === "unlocked" ? "finish" : "intro");
+			document.querySelector("[data-start]").addEventListener("click", function () { show("one"); });
+			barrier.addEventListener("pointerdown", beginBarrier);
+			barrier.addEventListener("pointermove", moveBarrier);
+			barrier.addEventListener("pointerup", endBarrier);
+			barrier.addEventListener("pointercancel", endBarrier);
+			document.querySelectorAll("[data-route]").forEach(function (button) {
+				button.addEventListener("click", function () {
+					if (button.dataset.route !== "middle") {
+						noteTwo.textContent = "Mauvaise route… demi-tour 😂";
+						return;
+					}
+					noteTwo.textContent = "Bonne direction ✓";
+					window.setTimeout(function () { show("three"); startRaceLoop(); }, 650);
+				});
+			});
+			goButton.addEventListener("pointerdown", beginGo);
+			goButton.addEventListener("pointerup", endGo);
+			goButton.addEventListener("pointercancel", endGo);
+			goButton.addEventListener("lostpointercapture", endGo);
+			document.addEventListener("visibilitychange", function () { if (document.hidden) { endGo(); endBarrier(); } });
+			document.querySelector("[data-discover]").addEventListener("click", function () {
+				window.location.href = "../collier/";
+			});
+		}());
+	</script>
+	<script>
+		(function () {
+			var secondGiftKey = "cadeau-2-progression";
+			var thirdGiftKey = "cadeau-3-progression";
+			var cinemaScreens = document.querySelectorAll("[data-cinema]");
+			var driveScene = document.querySelector("[data-drive-scene]");
+			var holdButton = document.querySelector("[data-drive-hold]");
+			var sign = document.querySelector("[data-sign]");
+			var hint = document.querySelector("[data-drive-hint]");
+			var journey = 0;
+			var holding = false;
+			var frame = 0;
+			var lastFrame = 0;
+			var signIndex = 0;
+
+			function showCinema(name) {
+				cinemaScreens.forEach(function (screen) { screen.classList.toggle("active", screen.dataset.cinema === name); });
+			}
+
+			function updateSign() {
+			var signs = [
+				{ at: 18, text: "Encore un peu…" },
+				{ at: 48, text: "Quelqu’un t’attend plus loin." },
+				{ at: 75, text: "↓ Continue" }
+			];
+			if (signIndex < signs.length && journey >= signs[signIndex].at) {
+				sign.textContent = signs[signIndex].text;
+				sign.classList.remove("visible");
+				window.setTimeout(function () { sign.classList.add("visible"); }, 30);
+				signIndex += 1;
+			}
+		}
+
+			function driveLoop(timestamp) {
+				if (!lastFrame) { lastFrame = timestamp; }
+				var elapsed = Math.min((timestamp - lastFrame) / 1000, .1);
+				lastFrame = timestamp;
+				if (holding) { journey = Math.min(100, journey + elapsed * 4.4); }
+				updateSign();
+				if (journey >= 100) {
+					holding = false;
+					holdButton.classList.remove("holding");
+					driveScene.classList.add("arriving");
+					hint.textContent = "La ville s’éveille au bout de la route…";
+					cancelAnimationFrame(frame);
+					window.setTimeout(function () { localStorage.setItem(thirdGiftKey, "unlocked"); showCinema("finish"); }, 4200);
+					return;
+				}
+				frame = requestAnimationFrame(driveLoop);
+			}
+
+			function startJourney() {
+				journey = 0;
+				signIndex = 0;
+				sign.textContent = "";
+				sign.classList.remove("visible");
+				driveScene.classList.remove("arriving");
+				hint.textContent = "Maintiens ton doigt sur l’écran pour avancer";
+				showCinema("drive");
+				lastFrame = 0;
+				frame = requestAnimationFrame(driveLoop);
+			}
+
+			function beginDrive(event) {
+				event.preventDefault();
+				holding = true;
+				holdButton.classList.add("holding");
+				driveScene.classList.add("moving");
+				if (event.pointerId !== undefined && holdButton.setPointerCapture) { try { holdButton.setPointerCapture(event.pointerId); } catch (error) {} }
+			}
+
+			function endDrive(event) {
+				if (event) { event.preventDefault(); }
+				holding = false;
+				holdButton.classList.remove("holding");
+				driveScene.classList.remove("moving");
+			}
+
+			showCinema(localStorage.getItem(thirdGiftKey) === "unlocked" ? "finish" : "intro");
+			document.querySelector("[data-drive-start]").addEventListener("click", startJourney);
+			holdButton.addEventListener("pointerdown", beginDrive);
+			holdButton.addEventListener("pointerup", endDrive);
+			holdButton.addEventListener("pointercancel", endDrive);
+			holdButton.addEventListener("lostpointercapture", endDrive);
+			document.addEventListener("visibilitychange", function () { if (document.hidden) { endDrive(); } });
+			document.querySelector("[data-cinema-discover]").addEventListener("click", function () { window.location.href = "../collier/index.html"; });
+		}());
+	</script>
+</body>
+</html>

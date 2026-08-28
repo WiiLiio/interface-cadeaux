@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+	<meta name="theme-color" content="#20162d">
+	<title>Cadeau n°4</title>
+	<style>
+		:root { color-scheme: dark; --ink: #20162d; --purple: #8f63c8; --pink: #ff7fa8; --yellow: #ffd166; --cream: #fff6e8; --muted: #d2bdd7; --panel: rgba(53, 34, 67, .8); }
+		* { box-sizing: border-box; }
+		html, body { min-width: 320px; min-height: 100%; }
+		body { margin: 0; overflow: hidden; color: var(--cream); font-family: "Trebuchet MS", sans-serif; background: radial-gradient(circle at 50% 35%, #4b2b58 0, var(--ink) 58%, #120d1c 100%); touch-action: manipulation; }
+		main { position: relative; display: grid; min-height: 100svh; place-items: center; padding: 30px 17px; overflow: hidden; }
+		main::before { content: "?!  ✦  ?!  ✦  ?!  ✦"; position: absolute; top: 12%; left: -5%; right: -5%; color: rgba(255, 209, 102, .12); font-size: 3rem; font-weight: 900; letter-spacing: .45em; transform: rotate(-7deg); }
+		main::after { content: "✦"; position: absolute; right: 9%; bottom: 11%; color: rgba(255, 127, 168, .32); font-size: 5rem; transform: rotate(18deg); animation: spin 7s linear infinite; }
+		.progress { position: absolute; top: max(27px, env(safe-area-inset-top)); right: 20px; color: var(--muted); font-size: .7rem; font-weight: bold; letter-spacing: .18em; }
+		.scene { position: relative; z-index: 1; width: min(100%, 510px); margin: auto; text-align: center; }
+		.screen { display: none; animation: pop .65s cubic-bezier(.2,.8,.2,1) both; }
+		.screen.active { display: block; }
+		.kicker { margin: 0 0 18px; color: var(--yellow); font-size: .72rem; font-weight: bold; letter-spacing: .2em; text-transform: uppercase; }
+		h1, h2 { margin: 0; font-weight: 900; line-height: 1.02; letter-spacing: -.04em; }
+		h1 { font-size: clamp(2.9rem, 14vw, 5.5rem); }
+		h2 { font-size: clamp(2rem, 9vw, 3.2rem); }
+		.lead { max-width: 400px; margin: 24px auto 0; color: var(--muted); font: 1.16rem/1.55 Georgia, serif; }
+		.delayed { animation: appear 1s 1s both; }
+		button { width: 100%; min-height: 56px; border: 1px solid rgba(255,255,255,.22); border-radius: 12px; background: var(--panel); color: var(--cream); font: 800 1rem/1.2 "Trebuchet MS", sans-serif; cursor: pointer; touch-action: manipulation; transition: transform .18s, box-shadow .18s, background .18s; }
+		button:hover, button:focus-visible { background: rgba(143,99,200,.35); box-shadow: 0 0 23px rgba(255,127,168,.25); outline: none; transform: translateY(-2px) rotate(-1deg); }
+		.start, .discover { max-width: 270px; margin: 32px auto 0; background: var(--pink); border-color: transparent; color: #2b132c; box-shadow: 0 7px 0 #a9436e, 0 0 28px rgba(255,127,168,.3); }
+		.start:active, .discover:active { box-shadow: 0 3px 0 #a9436e; transform: translateY(4px); }
+		.locked-copy { max-width: 380px; margin: 23px auto 0; color: var(--muted); font: 1.1rem/1.55 Georgia, serif; }
+		.back { display: block; max-width: 250px; margin: 27px auto 0; color: var(--yellow); font-size: .9rem; text-decoration: none; }
+		.back:hover { text-decoration: underline; }
+		.score { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 14px; color: var(--yellow); font-size: 1.1rem; font-weight: 900; }
+		.score strong { color: var(--cream); font-size: 2rem; }
+		.playfield { position: relative; width: 100%; height: min(58svh, 430px); min-height: 330px; margin: 0 auto; overflow: hidden; border: 2px dashed rgba(255,209,102,.42); border-radius: 22px; background: radial-gradient(circle at 25% 20%, rgba(255,127,168,.2) 0 2px, transparent 3px), radial-gradient(circle at 75% 75%, rgba(255,209,102,.18) 0 2px, transparent 3px), var(--panel); background-size: 120px 110px, 150px 130px, auto; box-shadow: inset 0 0 35px rgba(0,0,0,.2); touch-action: none; }
+		.field-title { margin: 17px 0 0; color: var(--muted); font-size: .8rem; font-weight: bold; letter-spacing: .08em; }
+		.target { position: absolute; z-index: 2; display: grid; place-items: center; width: 62px; height: 62px; min-height: 62px; padding: 0; border: 0; border-radius: 50%; font-size: 2.3rem; line-height: 1; animation: targetIn .25s ease both, wobble 1.2s ease-in-out infinite alternate; }
+		.heart { background: #ff6d9e; box-shadow: 0 0 0 7px rgba(255,109,158,.12), 0 0 25px rgba(255,109,158,.7); }
+		.trap { background: #7163ba; box-shadow: 0 0 0 7px rgba(113,99,186,.15); font-size: 1.8rem; }
+		.target.hit { animation: hit .3s ease both; pointer-events: none; }
+		.reaction { min-height: 27px; margin: 11px 0 0; color: var(--yellow); font-size: .9rem; font-weight: bold; }
+		.success-mark { margin-bottom: 17px; color: var(--yellow); font-size: 3.2rem; animation: bounce 1s ease-in-out infinite alternate; }
+		.final-copy { max-width: 440px; margin: 20px auto 0; color: var(--muted); font: 1.14rem/1.55 Georgia, serif; }
+		.final-copy + .final-copy { color: var(--cream); }
+		.unlocked { margin-top: 29px; color: var(--pink); font-size: .8rem; font-weight: bold; letter-spacing: .16em; }
+		.discover-status { min-height: 24px; margin: 15px 0 0; color: var(--yellow); font-size: 1.05rem; font-weight: bold; }
+		@keyframes pop { from { opacity: 0; transform: scale(.93) rotate(-1deg); } to { opacity: 1; transform: none; } }
+		@keyframes appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+		@keyframes targetIn { from { opacity: 0; transform: scale(.3) rotate(-25deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+		@keyframes wobble { from { rotate: -5deg; } to { rotate: 5deg; } }
+		@keyframes hit { to { opacity: 0; transform: scale(1.8) rotate(20deg); } }
+		@keyframes bounce { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+		@keyframes spin { to { transform: rotate(378deg); } }
+		@media (max-width: 430px) { main { padding-left: 13px; padding-right: 13px; } .playfield { min-height: 310px; } .target { width: 56px; height: 56px; min-height: 56px; } }
+		@media (prefers-reduced-motion: reduce) { .target, .success-mark, main::after { animation-duration: .01ms !important; } }
+	</style>
+</head>
+<body>
+	<main>
+		<div class="progress">4/7</div>
+		<div class="scene">
+			<section class="screen" data-screen="intro">
+				<p class="kicker">Cadeau n°4 · 4/7</p><h1>Bon… jusque-là,<br>tout allait plutôt bien.</h1>
+				<p class="lead delayed">Il fallait forcément que ça dérape. 😂</p>
+				<button class="start" type="button" data-start>J’assume, continuer</button>
+			</section>
+			<section class="screen" data-screen="game">
+				<p class="kicker">Mission parfaitement sérieuse</p>
+				<div class="score">Cœurs attrapés <strong><span data-score>0</span>/10</strong></div>
+				<div class="playfield" data-playfield>
+					<p class="field-title">Touche les cœurs. Ignore les trucs suspects.</p>
+				</div>
+				<p class="reaction" data-reaction>Concentration maximale. Enfin, normalement.</p>
+			</section>
+			<section class="screen" data-screen="finish">
+				<div class="success-mark">✦</div><p class="kicker">Épreuve réussie</p><h2>Incroyable.</h2>
+				<p class="final-copy">Tu viens de réussir une épreuve d’une difficulté absolument inexistante.</p>
+				<p class="final-copy delayed">Enfin… presque. 😂</p>
+				<div class="unlocked">🎁 Cadeau n°4 débloqué</div>
+				<button class="discover" type="button" data-discover>Découvrir cette merveille</button>
+				<p class="discover-status" role="status" aria-live="polite" data-discover-status></p>
+			</section>
+		</div>
+		<a href="../interface/index.html" aria-label="Retour au menu principal" style="position:fixed;left:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:10;color:var(--muted);font:700 .68rem/1 'Trebuchet MS',sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;opacity:.75;">← Menu principal</a>
+	</main>
+	<script>
+		(function () {
+			var fourthGiftKey = "cadeau-4-progression";
+			var screens = document.querySelectorAll("[data-screen]");
+			var playfield = document.querySelector("[data-playfield]");
+			var scoreOutput = document.querySelector("[data-score]");
+			var reaction = document.querySelector("[data-reaction]");
+			var score = 0;
+			var spawnTimer = 0;
+			var gameTimer = 0;
+			var playing = false;
+			var reactions = ["Pourquoi t’as cliqué là-dessus ? 😂", "Choix très discutable.", "On va faire comme si on n’avait rien vu."];
+			var silly = ["?", "?!", "✦", "💫", "🌀"];
+
+			function show(name) { screens.forEach(function (screen) { screen.classList.toggle("active", screen.dataset.screen === name); }); }
+			function randomPosition() { return { left: 7 + Math.random() * 78, top: 20 + Math.random() * 67 }; }
+			function spawnTarget() {
+				if (!playing) { return; }
+				var target = document.createElement("button");
+				var heart = Math.random() > .3;
+				var position = randomPosition();
+				target.type = "button";
+				target.className = "target " + (heart ? "heart" : "trap");
+				target.textContent = heart ? "♥" : silly[Math.floor(Math.random() * silly.length)];
+				target.setAttribute("aria-label", heart ? "Cœur" : "Objet suspect");
+				target.style.left = position.left + "%";
+				target.style.top = position.top + "%";
+				target.addEventListener("pointerdown", function (event) {
+					event.preventDefault();
+					target.classList.add("hit");
+					if (heart) { score += 1; scoreOutput.textContent = score; reaction.textContent = score === 10 ? "C’est beaucoup trop de talent." : "Bien joué. C’était presque impressionnant."; if (score >= 10) { finishGame(); } }
+					else { reaction.textContent = reactions[Math.floor(Math.random() * reactions.length)]; }
+					window.setTimeout(function () { target.remove(); }, 300);
+				});
+				playfield.appendChild(target);
+				window.setTimeout(function () { if (target.parentNode) { target.remove(); } }, 1800);
+			}
+			function finishGame() {
+				if (!playing) { return; }
+				playing = false;
+				window.clearInterval(spawnTimer); window.clearTimeout(gameTimer);
+				playfield.querySelectorAll(".target").forEach(function (target) { target.remove(); });
+				window.setTimeout(function () { localStorage.setItem(fourthGiftKey, "unlocked"); show("finish"); }, 500);
+			}
+			function startGame() {
+				score = 0; scoreOutput.textContent = "0"; reaction.textContent = "Concentration maximale. Enfin, normalement."; playing = true; show("game");
+				spawnTarget(); spawnTimer = window.setInterval(spawnTarget, 1250); gameTimer = window.setTimeout(function () { reaction.textContent = "Le temps est écoulé… mais on peut continuer, personne ne compte."; }, 20000);
+			}
+			show(localStorage.getItem(fourthGiftKey) === "unlocked" ? "finish" : "intro");
+			document.querySelector("[data-start]").addEventListener("click", startGame);
+			document.querySelector("[data-discover]").addEventListener("click", function () {
+				document.querySelector("[data-discover-status]").textContent = "Tu peux ouvrir le numéro 4.";
+				document.querySelector("[data-discover]").disabled = true;
+			});
+		}());
+	</script>
+</body>
+</html>

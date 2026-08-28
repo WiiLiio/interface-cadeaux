@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+	<meta name="theme-color" content="#0b0b12">
+	<title>Cadeau n°6</title>
+	<style>
+		:root { color-scheme: dark; --night: #0b0b12; --panel: #171722; --gold: #d8b36a; --light: #ffe5a5; --cream: #fff8e8; --muted: #b7ad9d; --line: rgba(216,179,106,.28); }
+		* { box-sizing: border-box; }
+		html, body { min-width: 320px; min-height: 100%; }
+		body { margin: 0; overflow: hidden; color: var(--cream); font-family: Georgia, "Times New Roman", serif; background: radial-gradient(circle at 50% 42%, #292335 0, var(--night) 47%, #050508 100%); touch-action: manipulation; }
+		main { position: relative; display: grid; min-height: 100svh; place-items: center; padding: 30px 16px; overflow: hidden; }
+		main::before { content: ""; position: absolute; inset: -20%; background: repeating-linear-gradient(118deg, transparent 0 86px, rgba(216,179,106,.035) 87px 88px, transparent 89px 165px); transform: rotate(8deg); animation: sheen 12s linear infinite; pointer-events: none; }
+		.progress { position: absolute; top: max(27px, env(safe-area-inset-top)); right: 20px; color: rgba(183,173,157,.7); font: .68rem/1 "Trebuchet MS", sans-serif; letter-spacing: .18em; }
+		.sparkles { position: absolute; inset: 0; pointer-events: none; }
+		.sparkles i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--light); box-shadow: 0 0 12px 2px var(--gold); animation: twinkle 3.5s ease-in-out infinite; }
+		.sparkles i:nth-child(1) { left: 14%; top: 24%; } .sparkles i:nth-child(2) { left: 86%; top: 28%; animation-delay: 1s; } .sparkles i:nth-child(3) { left: 20%; top: 77%; animation-delay: 2s; } .sparkles i:nth-child(4) { left: 78%; top: 70%; animation-delay: .4s; }
+		.scene { position: relative; z-index: 1; width: min(100%, 520px); margin: auto; text-align: center; }
+		.screen { display: none; animation: arrive .75s cubic-bezier(.2,.8,.2,1) both; }
+		.screen.active { display: block; }
+		.eyebrow { margin: 0 0 19px; color: var(--gold); font: 700 .72rem/1 "Trebuchet MS", sans-serif; letter-spacing: .24em; text-transform: uppercase; }
+		h1, h2 { margin: 0; font-weight: normal; line-height: 1.08; }
+		h1 { font-size: clamp(3rem, 14vw, 5.5rem); }
+		h2 { font-size: clamp(2rem, 8vw, 3rem); }
+		.lead { max-width: 400px; margin: 24px auto 0; color: var(--muted); font-size: 1.2rem; line-height: 1.6; }
+		button { width: 100%; min-height: 55px; border: 1px solid var(--line); border-radius: 4px; background: rgba(23,23,34,.78); color: var(--cream); font: 1rem/1.25 Georgia, serif; cursor: pointer; touch-action: manipulation; transition: background .2s, border-color .2s, transform .2s, box-shadow .2s; }
+		button:hover, button:focus-visible { border-color: var(--light); background: rgba(216,179,106,.13); box-shadow: 0 0 22px rgba(216,179,106,.16); outline: none; transform: translateY(-2px); }
+		.continue, .discover { max-width: 220px; margin: 32px auto 0; background: var(--gold); color: #21180c; border-color: transparent; }
+		.intro-title { max-width: 480px; }
+		.chest-copy { margin: 0 auto 16px; color: var(--muted); font: 1.04rem/1.5 Georgia, serif; }
+		.clues { min-height: 76px; display: grid; align-content: center; gap: 5px; margin: 0 auto 9px; color: var(--gold); font-size: .94rem; line-height: 1.4; }
+		.clue { animation: clueIn .7s ease both; }
+		.chests { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0 auto; }
+		.chest { position: relative; min-height: 110px; padding: 12px 4px 8px; border-color: rgba(216,179,106,.22); background: linear-gradient(145deg, #252131, #11111b); box-shadow: inset 0 0 16px rgba(0,0,0,.28), 0 7px 18px rgba(0,0,0,.25); }
+		.chest::before { content: ""; position: absolute; left: 0; right: 0; top: 32px; border-top: 2px solid rgba(216,179,106,.25); }
+		.chest-symbol { display: block; position: relative; z-index: 1; margin-bottom: 14px; color: var(--light); font-size: 1.8rem; line-height: 1; text-shadow: 0 0 13px rgba(216,179,106,.3); }
+		.chest-label { display: block; color: var(--muted); font: .58rem/1.1 "Trebuchet MS", sans-serif; letter-spacing: .05em; }
+		.chest.empty { animation: emptyOpen .55s ease both; border-color: rgba(183,173,157,.18); }
+		.chest.empty .chest-symbol { color: #77717e; }
+		.chest.correct { border-color: var(--light); animation: chosen .8s ease both; box-shadow: 0 0 30px rgba(216,179,106,.35); }
+		.light-beam { position: absolute; left: 50%; top: 27%; width: 180px; height: 250px; opacity: 0; background: radial-gradient(ellipse, rgba(255,223,155,.55), transparent 68%); filter: blur(5px); transform: translateX(-50%) scale(.4); pointer-events: none; }
+		.reveal .light-beam { opacity: 1; animation: beamIn 1.2s ease both, beamPulse 2.8s 1.2s ease-in-out infinite; }
+		.reveal .chests .chest:not(.correct) { opacity: 0; transform: scale(.7) translateY(15px); transition: opacity .7s, transform .7s; }
+		.reveal .correct { position: relative; z-index: 2; }
+		.feedback { min-height: 25px; margin: 14px 0 0; color: var(--muted); font: .88rem/1.4 "Trebuchet MS", sans-serif; }
+		.message { max-width: 435px; margin: 23px auto 0; color: var(--muted); font-size: 1.18rem; line-height: 1.65; }
+		.message p { margin: 0; } .message p + p { margin-top: 18px; color: var(--cream); }
+		.unlocked { margin-top: 30px; color: var(--gold); font: .78rem/1.4 "Trebuchet MS", sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+		.discover-status { min-height: 23px; margin: 14px 0 0; color: var(--light); font: 1rem/1.4 "Trebuchet MS", sans-serif; }
+		@keyframes arrive { from { opacity: 0; filter: blur(6px); transform: translateY(14px) scale(.98); } to { opacity: 1; filter: blur(0); transform: none; } }
+		@keyframes clueIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+		@keyframes emptyOpen { 35% { transform: rotate(-5deg) translateY(-4px); } 70% { transform: rotate(4deg); } }
+		@keyframes chosen { 50% { transform: scale(1.08); } }
+		@keyframes beamIn { from { opacity: 0; transform: translateX(-50%) scale(.25); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+		@keyframes beamPulse { 50% { filter: blur(8px); opacity: .7; } }
+		@keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.5); } 50% { opacity: .9; transform: scale(1.4); } }
+		@keyframes sheen { to { transform: rotate(8deg) translateX(90px); } }
+		@media (max-width: 430px) { main { padding-left: 12px; padding-right: 12px; } .chests { gap: 5px; } .chest { min-height: 104px; } .chest-label { font-size: .5rem; } .chest-symbol { font-size: 1.55rem; } }
+		@media (prefers-reduced-motion: reduce) { .screen *, .screen *::before, .screen *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+	</style>
+</head>
+<body>
+	<main>
+		<div class="progress">6/7</div><div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+		<div class="scene">
+			<section class="screen" data-screen="intro">
+				<p class="eyebrow">Cadeau n°6 · 6/7</p><h1 class="intro-title">Celui-ci est un peu mieux caché…</h1>
+				<button class="continue" type="button" data-start>Chercher</button>
+			</section>
+			<section class="screen" data-screen="game">
+				<p class="eyebrow">Le coffre à bijoux</p>
+				<p class="chest-copy">Un seul écrin contient la clé du cadeau n°6.</p>
+				<div class="clues" data-clues aria-live="polite"></div>
+				<div class="chests" data-chests>
+					<button class="chest" type="button" data-symbol="star"><span class="chest-symbol">★</span><span class="chest-label">Étoile</span></button>
+					<button class="chest" type="button" data-symbol="moon"><span class="chest-symbol">☾</span><span class="chest-label">Lune</span></button>
+					<button class="chest" type="button" data-symbol="heart"><span class="chest-symbol">♥</span><span class="chest-label">Cœur</span></button>
+					<button class="chest" type="button" data-symbol="flower"><span class="chest-symbol">✿</span><span class="chest-label">Fleur</span></button>
+					<button class="chest" type="button" data-symbol="diamond"><span class="chest-symbol">♦</span><span class="chest-label">Diamant</span></button>
+				</div>
+				<p class="feedback" role="status" aria-live="polite" data-feedback></p>
+			</section>
+			<section class="screen" data-screen="finish">
+				<div class="light-beam" aria-hidden="true"></div><p class="eyebrow">Le secret est trouvé</p><h2>Trouvé. ✨</h2>
+				<div class="message"><p>Certaines choses sont quand même plus belles quand on les découvre pour de vrai.</p><p>🎁 Cadeau n°6 débloqué</p></div>
+				<button class="discover" type="button" data-discover>Ouvrir le vrai écrin</button>
+				<p class="discover-status" role="status" aria-live="polite" data-discover-status></p>
+			</section>
+		</div>
+		<a href="../interface/index.html" aria-label="Retour au menu principal" style="position:fixed;left:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:10;color:var(--muted);font:700 .68rem/1 'Trebuchet MS',sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;opacity:.75;">← Menu principal</a>
+	</main>
+	<script>
+		(function () {
+			var storageKey = "cadeau-6-progression";
+			var screens = document.querySelectorAll("[data-screen]");
+			var clues = document.querySelector("[data-clues]");
+			var chests = document.querySelectorAll("[data-symbol]");
+			var feedback = document.querySelector("[data-feedback]");
+			var messages = ["Rien ici…", "Mauvais écrin 👀", "Continue de chercher…"];
+			var clueTexts = ["Indice 1 : Je peux briller sans être une étoile.", "Indice 2 : On me trouve souvent là où se cachent les choses précieuses.", "Indice 3 : Je suis parfois considéré comme éternel."];
+			var found = false;
+
+			function show(name) { screens.forEach(function (screen) { screen.classList.toggle("active", screen.dataset.screen === name); }); }
+			function revealClues() { clueTexts.forEach(function (text, index) { window.setTimeout(function () { var clue = document.createElement("div"); clue.className = "clue"; clue.textContent = text; clues.appendChild(clue); }, 700 + index * 1300); }); }
+			function chooseChest(chest) {
+				if (found) { return; }
+				if (chest.dataset.symbol !== "diamond") { chest.classList.add("empty"); feedback.textContent = messages[Math.floor(Math.random() * messages.length)]; window.setTimeout(function () { chest.classList.remove("empty"); }, 650); return; }
+				found = true; chest.classList.add("correct"); document.querySelector("[data-chests]").classList.add("reveal"); feedback.textContent = "Une lumière apparaît…";
+				window.setTimeout(function () { localStorage.setItem(storageKey, "unlocked"); show("finish"); }, 1700);
+			}
+
+			show(localStorage.getItem(storageKey) === "unlocked" ? "finish" : "intro");
+			document.querySelector("[data-start]").addEventListener("click", function () { show("game"); revealClues(); });
+			chests.forEach(function (chest) { chest.addEventListener("pointerdown", function (event) { event.preventDefault(); chooseChest(chest); }); });
+			document.querySelector("[data-discover]").addEventListener("click", function () { document.querySelector("[data-discover-status]").textContent = "Tu peux ouvrir le numéro 6."; document.querySelector("[data-discover]").disabled = true; });
+		}());
+	</script>
+</body>
+</html>
